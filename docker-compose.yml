@@ -1,0 +1,69 @@
+# One command starts everything:   docker compose up --build
+# Then open http://localhost:3000   (API docs: http://localhost:3000/swagger-ui.html)
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: showseat
+      MYSQL_USER: ${MYSQL_USER:-showseat}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-showseat}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    # Holds and rate-limit buckets are temporary by nature, so no persistence is needed.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: ./backend
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/showseat?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8
+      DB_USER: ${MYSQL_USER:-showseat}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-showseat}
+      REDIS_HOST: redis
+      JWT_SECRET: ${JWT_SECRET:-change-me-please-change-me-please-32chars}
+      REQUIRE_STRONG_SECRET: ${REQUIRE_STRONG_SECRET:-false}
+      CORS_ORIGINS: http://localhost:3000
+      # nginx overwrites X-Forwarded-For, so per-IP rate limits can trust it
+      TRUST_FORWARDED_HEADER: "true"
+      SEED_DATA: ${SEED_DATA:-true}
+    ports:
+      # Bound to localhost only: the load tests call the API directly, nobody else on your network can.
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:

@@ -1,0 +1,12 @@
+# Integration tests run on in-memory H2 (MySQL compatibility mode) with the SAME Flyway migration as production.
+spring:
+  datasource:
+    url: jdbc:h2:mem:showseat;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+app:
+  seed:
+    enabled: false
+  booking:
+    cleanup-enabled: false   # tests call the cleanup directly so timing is deterministic

@@ -1,0 +1,9 @@
+# Only for running the backend from your IDE / `mvn spring-boot:run`: publishes MySQL and Redis on localhost.
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d mysql redis
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:3306:3306"
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"

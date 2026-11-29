@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ShowSeat: live seat booking</title>
+  <meta name="description" content="Pick seats on a live seat map. When someone else holds a seat, it turns grey on your screen at once.">
+  <meta name="theme-color" content="#7A1F4B">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%237A1F4B'/%3E%3Cpath d='M9 8h14v9H9z' fill='%23D23A25'/%3E%3Cpath d='M7 18h18v6H7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="brand" href="#/" aria-label="ShowSeat home">
+      <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 6h14a2 2 0 0 1 2 2v9H7V8a2 2 0 0 1 2-2z" fill="#F4A08F"/><path d="M5 19h22v5a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z" fill="#fff"/></svg>
+      <span>ShowSeat</span>
+    </a>
+    <nav id="nav" aria-label="Main"></nav>
+  </header>
+
+  <main id="main" tabindex="-1"></main>
+
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form method="dialog" id="auth-form" novalidate>
+      <div class="dlg-head">
+        <h2 id="auth-title">Log in</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">&times;</button>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-fields">Log in</button>
+        <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="auth-fields">Create account</button>
+      </div>
+      <div id="auth-fields" role="tabpanel">
+        <label class="field" id="f-name" hidden>
+          <span>Name</span>
+          <input name="name" autocomplete="name" maxlength="100">
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input name="email" type="email" autocomplete="email" required>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" minlength="8" required>
+          <small id="pw-hint" hidden>At least 8 characters.</small>
+        </label>
+      </div>
+      <p class="form-error" id="auth-error" role="alert"></p>
+      <button class="btn primary wide" type="submit" id="auth-submit">Log in</button>
+      <p class="hint" id="auth-demo">Demo account: demo@showseat.dev with password Demo@1234
+        <button type="button" class="link" id="auth-fill">Fill it in</button></p>
+    </form>
+  </dialog>
+
+  <dialog id="pay" aria-labelledby="pay-title">
+    <form method="dialog" id="pay-form">
+      <div class="dlg-head">
+        <h2 id="pay-title">Pay for your seats</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Close">&times;</button>
+      </div>
+      <p class="pay-summary" id="pay-summary"></p>
+      <fieldset class="methods">
+        <legend>Payment method</legend>
+        <label><input type="radio" name="method" value="UPI" checked> UPI</label>
+        <label><input type="radio" name="method" value="CARD"> Card</label>
+        <label><input type="radio" name="method" value="NETBANKING"> Net banking</label>
+      </fieldset>
+      <label class="check">
+        <input type="checkbox" name="fail">
+        <span>Test a declined payment (demo only)</span>
+      </label>
+      <p class="hint">This is a mock payment. No money moves.</p>
+      <p class="form-error" id="pay-error" role="alert"></p>
+      <button class="btn primary wide" type="submit" id="pay-submit">Pay</button>
+    </form>
+  </dialog>
+
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <script src="vendor/stomp.umd.min.js"></script>
+  <script src="js/config.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# build output
+backend/target/
+*.class
+*.jar
+# IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# local config and secrets
+.env
+# load test output
+loadtest/results/
+.env.*
+!.env.example
+*.log
+node_modules/
